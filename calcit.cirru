@@ -451,7 +451,7 @@
             if
               contract/expect-bool |Array.isArray $ js/Array.isArray value
               let
-                  host $ unsafe-coerce value EntryArrayHost
+                  host $ js-cast value 'EntryArrayHost
                   *acc $ ref $ assert-type ([]) (List DiaryEntry)
                 host .for-each! $ fn (raw _index _array)
                   swap! *acc conj $ decode-entry raw
@@ -482,7 +482,7 @@
             if
               contract/expect-bool |Array.isArray $ js/Array.isArray value
               let
-                  host $ unsafe-coerce value EntryArrayHost
+                  host $ js-cast value 'EntryArrayHost
                   *acc $ ref $ assert-type ([]) (List String)
                 host .for-each! $ fn (raw _index _array)
                   swap! *acc conj $ contract/expect-string |field raw
@@ -498,7 +498,7 @@
             if
               contract/expect-bool |Array.isArray $ js/Array.isArray value
               let
-                  host $ unsafe-coerce value EntryArrayHost
+                  host $ js-cast value 'EntryArrayHost
                   *acc $ ref $ assert-type ([]) (List DaySummary)
                 host .for-each! $ fn (raw _index _array)
                   let
@@ -829,7 +829,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'local-date $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn local-date (ms)
-            unsafe-coerce (shared/date-from-ms ms) LocalDateHost
+            js-cast (shared/date-from-ms ms) 'LocalDateHost
           :examples $ []
           :schema $ quote $ Fn Number (-> LocalDateHost) (:features :js-ffi)
         'login! $ %{} 'CodeEntry (:doc |)
