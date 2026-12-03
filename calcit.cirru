@@ -289,7 +289,7 @@
                       not $ tag-field? $ :field route
                 browser/element-focus! $ by-id |#entry-content
               when view-changed? $ replay-class!
-                by-id $ str |#view- view
+                by-id $ str |#view- $ view-name view
                 , |view-in
               when day-changed? $ replay-class! (by-id |#tags)
                 if (day-after? next-day prev-day) |slide-next |slide-prev
