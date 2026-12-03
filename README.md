@@ -40,7 +40,7 @@ yarn compile
 yarn dev
 ```
 
-前端使用 Calcit 0.57.0 与 `calcit-lang/js-ffi` 0.2.34；代码在 `calcit.cirru` 的 `app.diary` 命名空间，只通过 `calcit edit` / `calcit tree` 修改。
+前端使用 Calcit 0.58.0 与 `calcit-lang/js-ffi` 0.2.35；代码在 `calcit.cirru` 的 `app.diary` 命名空间，只通过 `calcit edit` / `calcit tree` 修改。 切换日历及个人页面时使用视图名称生成选择器，避免已有页面切换异常。
 
 ## 后端 API
 
