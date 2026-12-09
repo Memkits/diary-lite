@@ -197,7 +197,7 @@
           :doc "|Sends one authorized request; resolves to the response, renewing the sliding session token on the way."
           :code $ quote $ defn api-request! (path method body) (hint-fn Async)
             let
-                request $ js-await $ shared/fetch-request (str api-base path) method (auth-headers) body
+                request $ calcit.js/js-await $ shared/fetch-request (str api-base path) method (auth-headers) body
               match request
                 (:ok response)
                   do
@@ -212,7 +212,7 @@
             try
               if (:add? item)
                 let
-                    response $ js-await $ api-request! |/api/entries (shared/HttpMethod :post)
+                    response $ calcit.js/js-await $ api-request! |/api/entries (shared/HttpMethod :post)
                       Some $ contract/expect-string |body $ js/JSON.stringify
                         js-object
                           :date $ :date item
@@ -233,7 +233,7 @@
                           = (:value item) (:content entry)
                       assert-type ([]) (List DiaryEntry)
                   if (empty? matches) true $ let
-                      response $ js-await $ api-request!
+                      response $ calcit.js/js-await $ api-request!
                         str |/api/entries/ $ :id $ &list:nth matches 0
                         shared/HttpMethod :delete
                         , None
@@ -518,13 +518,13 @@
           :code $ quote $ defn delete-entry! (id) (hint-fn Async)
             try
               let
-                  response $ js-await $ api-request! (str |/api/entries/ id) (shared/HttpMethod :delete) None
+                  response $ calcit.js/js-await $ api-request! (str |/api/entries/ id) (shared/HttpMethod :delete) None
                 reset! *pending-delete 0
                 if (response :ok?)
                   do
                     when (= id @*editing) (cancel-edit!)
                     set-status! "|已删除" |online
-                    js-await $ load-day!
+                    calcit.js/js-await $ load-day!
                   handle-failure! (response :status) "|删除失败"
               fn (error) (shared/console-error! |Failed-to-delete-entry) (set-status! "|删除失败" |error)
           :examples $ []
@@ -738,10 +738,10 @@
             try
               let
                   date $ day-key @*day-ms
-                  response $ js-await $ api-request! (str |/api/entries?date= date) (shared/HttpMethod :get) None
+                  response $ calcit.js/js-await $ api-request! (str |/api/entries?date= date) (shared/HttpMethod :get) None
                 if (response :ok?)
                   let
-                      result $ js-await $ shared/response-json response
+                      result $ calcit.js/js-await $ shared/response-json response
                     match result
                       (:ok data)
                         if
@@ -775,10 +775,10 @@
           :code $ quote $ defn load-options! () (hint-fn Async)
             try
               let
-                  response $ js-await $ api-request! |/api/options (shared/HttpMethod :get) None
+                  response $ calcit.js/js-await $ api-request! |/api/options (shared/HttpMethod :get) None
                 when (response :ok?)
                   let
-                      result $ js-await $ shared/response-json response
+                      result $ calcit.js/js-await $ shared/response-json response
                     match result
                       (:ok data)
                         let
@@ -796,10 +796,10 @@
           :code $ quote $ defn load-range! (from to date-keys) (hint-fn Async)
             try
               let
-                  response $ js-await $ api-request! (str |/api/days?from= from |&to= to) (shared/HttpMethod :get) None
+                  response $ calcit.js/js-await $ api-request! (str |/api/days?from= from |&to= to) (shared/HttpMethod :get) None
                 if (response :ok?)
                   let
-                      result $ js-await $ shared/response-json response
+                      result $ calcit.js/js-await $ shared/response-json response
                     match result
                       (:ok data)
                         let
@@ -842,14 +842,14 @@
                   headers $ shared/headers-create
                 shared/headers-set! headers |Content-Type |application/json
                 let
-                    request $ js-await $ shared/fetch-request (str api-base |/api/auth/login) (shared/HttpMethod :post) headers
+                    request $ calcit.js/js-await $ shared/fetch-request (str api-base |/api/auth/login) (shared/HttpMethod :post) headers
                       Some $ contract/expect-string |body $ js/JSON.stringify
                         js-object (:username username) (:password password)
                   match request
                     (:ok response)
                       if (response :ok?)
                         let
-                            data-result $ js-await $ shared/response-json response
+                            data-result $ calcit.js/js-await $ shared/response-json response
                           match data-result
                             (:ok data)
                               let
@@ -1611,12 +1611,12 @@
             if (empty? @*queue)
               do (reset! *queue-running false) (set-status! "|已同步" |online) &unit
               let
-                  ok? $ js-await $ apply-queue-item! (&list:nth @*queue 0)
+                  ok? $ calcit.js/js-await $ apply-queue-item! (&list:nth @*queue 0)
                 if ok?
                   do
                     reset! *queue $ &list:rest @*queue
-                    js-await $ load-day!
-                    js-await $ run-queue!
+                    calcit.js/js-await $ load-day!
+                    calcit.js/js-await $ run-queue!
                     , &unit
                   let
                       unsaved @*queue
@@ -1791,7 +1791,7 @@
                   do (set-status! "|保存中" |online)
                     try
                       let
-                          response $ js-await $ if (= editing 0)
+                          response $ calcit.js/js-await $ if (= editing 0)
                             api-request! |/api/entries (shared/HttpMethod :post)
                               Some $ contract/expect-string |body $ js/JSON.stringify
                                 js-object (:date date) (:field field) (:content content)
@@ -1811,7 +1811,7 @@
                                 = date $ day-key @*day-ms
                               reset! *editing 0
                               load-composer!
-                            js-await $ load-day!
+                            calcit.js/js-await $ load-day!
                             when
                               and tagged? $ > (count tokens) 1
                               submit-tokens! (&list:rest tokens) field date
