@@ -117,15 +117,6 @@
           :code $ quote $ defstruct DiaryEntry (:id Number) (:field String) (:content String) (:created-at Number) (:updated-at Number)
           :examples $ []
           :schema $ quote StructDef
-        'EntryArrayHost $ %{} 'CodeEntry (:doc "|JSON array of entries returned by fetch.")
-          :code $ quote $ deftrait EntryArrayHost (:length Number)
-            .for-each! $ Fn app.diary/EntryArrayHost
-              Fn JsObject Number JsObject $ -> Unit
-              -> Unit
-          :examples $ []
-          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} $ :for-each! |forEach
-          :schema $ quote Trait
         'FieldSpec $ %{} 'CodeEntry
           :doc "|One big diary tag: storage key, display label and the guiding question."
           :code $ quote $ defstruct FieldSpec (:key String) (:label String) (:hint String)
@@ -450,13 +441,12 @@
           :code $ quote $ defn decode-entries (value)
             if
               contract/expect-bool |Array.isArray $ js/Array.isArray value
-              let
-                  host $ js-cast value 'EntryArrayHost
-                  *acc $ ref $ assert-type ([]) (List DiaryEntry)
-                host .for-each! $ fn (raw _index _array)
-                  swap! *acc conj $ decode-entry raw
-                  , &unit
-                , @*acc
+              map
+                range $ json-array-length value
+                fn (index)
+                  let
+                      raw $ json-array-item value index
+                    decode-entry raw
               raise |Expected-entries-array
           :examples $ []
           :schema $ quote $ Fn JsObject
@@ -481,13 +471,12 @@
           :code $ quote $ defn decode-strings (value)
             if
               contract/expect-bool |Array.isArray $ js/Array.isArray value
-              let
-                  host $ js-cast value 'EntryArrayHost
-                  *acc $ ref $ assert-type ([]) (List String)
-                host .for-each! $ fn (raw _index _array)
-                  swap! *acc conj $ contract/expect-string |field raw
-                  , &unit
-                , @*acc
+              map
+                range $ json-array-length value
+                fn (index)
+                  let
+                      raw $ json-array-item value index
+                    contract/expect-string |field raw
               raise |Expected-strings-array
           :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject)
@@ -497,18 +486,17 @@
           :code $ quote $ defn decode-summaries (value)
             if
               contract/expect-bool |Array.isArray $ js/Array.isArray value
-              let
-                  host $ js-cast value 'EntryArrayHost
-                  *acc $ ref $ assert-type ([]) (List DaySummary)
-                host .for-each! $ fn (raw _index _array)
+              map
+                range $ json-array-length value
+                fn (index)
                   let
-                      summary $ contract/expect-object |summary raw
-                      raw-fields $ contract/object-field |summary summary |fields
-                    swap! *acc conj $ DaySummary :date
-                      contract/expect-string |date $ contract/object-field |summary summary |date
-                      , :fields $ decode-strings raw-fields
-                  , &unit
-                , @*acc
+                      raw $ json-array-item value index
+                    let
+                        summary $ contract/expect-object |summary raw
+                        raw-fields $ contract/object-field |summary summary |fields
+                      DaySummary :date
+                        contract/expect-string |date $ contract/object-field |summary summary |date
+                        , :fields $ decode-strings raw-fields
               raise |Expected-summaries-array
           :examples $ []
           :schema $ quote $ Fn JsObject
@@ -670,6 +658,18 @@
               , &unit
           :examples $ []
           :schema $ quote $ Fn browser/EventHost (-> Unit) (:features :js-ffi :state)
+        'json-array-item $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn json-array-item (items index) &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+            :js $ {} $ :inline "|(items, index) => items[index]"
+          :schema $ quote $ Fn (JsNullish JsObject) Number (-> JsObject) (:features :js-ffi)
+        'json-array-length $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn json-array-length (items) &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+            :js $ {} $ :inline "|(items) => items.length"
+          :schema $ quote $ Fn (JsNullish JsObject) (-> Number) (:features :js-ffi)
         'key->noon-ms $ %{} 'CodeEntry
           :doc "|Local noon of a date key, anchored on today so DST only moves it within the same day."
           :code $ quote $ defn key->noon-ms (key)

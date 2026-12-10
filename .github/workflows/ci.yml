@@ -62,4 +62,5 @@ jobs:
           calcit analyze weak-types --only dynamic-method --summary-only --format json
           calcit analyze weak-types --only deprecated-call --summary-only --format json
           yarn compile
+          node --test test/decode-json-arrays.test.mjs
           yarn build
